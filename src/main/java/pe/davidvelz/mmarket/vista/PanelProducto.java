@@ -69,8 +69,9 @@ public class PanelProducto extends JPanel implements PanelModulo {
 
     public PanelProducto(Navegador nav) {
         this.nav = nav;
+        setBackground(Estilo.FONDO_PANEL);
         lblSugerenciaCodigo.setFont(lblSugerenciaCodigo.getFont().deriveFont(Font.ITALIC, 11f));
-        lblSugerenciaCodigo.setForeground(new Color(0, 90, 160));
+        lblSugerenciaCodigo.setForeground(Estilo.PRIMARIO);
         lblSugerenciaCodigo.setPreferredSize(new Dimension(280, 16));
         tabla.getColumnModel().getColumn(COLUMNA_STOCK).setCellRenderer(new StockRenderer());
         setLayout(new BorderLayout());
@@ -79,6 +80,21 @@ public class PanelProducto extends JPanel implements PanelModulo {
         cargarCategorias();
         recargar();
         estadoInicial();
+        // Estilos de campos y botones
+        UiUtil.estiloCampoTexto(txtCodigo);
+        UiUtil.estiloCampoTexto(txtNombre);
+        UiUtil.estiloCampoTexto(txtPrecio);
+        UiUtil.estiloCampoTexto(txtStock);
+        UiUtil.estiloCampoTexto(txtBuscar);
+        UiUtil.estiloBotonPrimario(btnGuardar);
+        UiUtil.estiloBotonSecundario(btnNuevo);
+        UiUtil.estiloBotonSecundario(btnCancelar);
+        UiUtil.estiloBotonSecundario(btnModificar);
+        UiUtil.estiloBotonPeligro(btnBaja);
+        UiUtil.estiloBotonExito(btnReactivar);
+        UiUtil.estiloBotonSecundario(btnBuscar);
+        UiUtil.estiloBotonSecundario(btnTodos);
+        UiUtil.estiloBotonSecundario(btnSalir);
     }
 
     @Override
@@ -90,14 +106,19 @@ public class PanelProducto extends JPanel implements PanelModulo {
 
     private JPanel crearContenido() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
-        principal.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        principal.setBackground(Estilo.FONDO_PANEL);
+        principal.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
         JLabel titulo = new JLabel("MANTENIMIENTO DE PRODUCTOS", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
+        titulo.setFont(Estilo.fuenteTitulo(18f));
+        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
-        formulario.setBorder(BorderFactory.createTitledBorder("Datos del producto"));
+        formulario.setBackground(Estilo.FONDO_TARJETA);
+        formulario.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(formulario, gbc, 0, "Código:", txtCodigo);
         UiUtil.agregarFila(formulario, gbc, 1, "", lblSugerenciaCodigo);
@@ -107,24 +128,29 @@ public class PanelProducto extends JPanel implements PanelModulo {
         UiUtil.agregarFila(formulario, gbc, 5, "Stock:", txtStock);
         UiUtil.agregarFila(formulario, gbc, 6, "Estado:", chkActivo);
 
-        JPanel busqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        busqueda.setBorder(BorderFactory.createTitledBorder(
-                "Búsqueda por nombre o código (stock < " + STOCK_BAJO + " en rojo)"));
+        JPanel busqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        busqueda.setBackground(Estilo.FONDO_TARJETA);
+        busqueda.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
         busqueda.add(new JLabel("Buscar:"));
         busqueda.add(txtBuscar);
         busqueda.add(btnBuscar);
         busqueda.add(btnTodos);
 
-        JPanel superior = new JPanel(new BorderLayout(8, 4));
-        superior.add(formulario, BorderLayout.NORTH);
-        superior.add(busqueda, BorderLayout.SOUTH);
+        JPanel formPanel = new JPanel(new BorderLayout(8, 8));
+        formPanel.setBackground(Estilo.FONDO_TARJETA);
+        formPanel.add(formulario, BorderLayout.NORTH);
+        formPanel.add(busqueda, BorderLayout.SOUTH);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
-        centro.add(superior, BorderLayout.NORTH);
+        centro.setBackground(Estilo.FONDO_PANEL);
+        centro.add(formPanel, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 4));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        botones.setBackground(Estilo.FONDO_TARJETA);
         botones.add(btnNuevo);
         botones.add(btnGuardar);
         botones.add(btnCancelar);
@@ -132,7 +158,11 @@ public class PanelProducto extends JPanel implements PanelModulo {
         botones.add(btnBaja);
         botones.add(btnReactivar);
         botones.add(btnSalir);
-        principal.add(botones, BorderLayout.SOUTH);
+
+        JPanel sur = new JPanel(new BorderLayout(4, 4));
+        sur.setBackground(Estilo.FONDO_PANEL);
+        sur.add(botones, BorderLayout.SOUTH);
+        principal.add(sur, BorderLayout.SOUTH);
         return principal;
     }
 

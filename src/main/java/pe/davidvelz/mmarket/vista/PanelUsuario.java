@@ -82,6 +82,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
 
     public PanelUsuario(Navegador nav) {
         this.nav = nav;
+        setBackground(Estilo.FONDO_PANEL);
         setLayout(new BorderLayout());
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Usuarios", crearUsuarios());
@@ -91,6 +92,26 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         registrarEventos();
         recargar();
         estadoInicial();
+        // Estilos de botones del módulo Usuarios
+        UiUtil.estiloCampoTexto(txtUsuario);
+        UiUtil.estiloCampoTexto(txtClave);
+        UiUtil.estiloCampoTexto(txtConfirmar);
+        UiUtil.estiloCampoTexto(txtNombre);
+        UiUtil.estiloCampoTexto(txtTiempoInactividad);
+        UiUtil.estiloCampoTexto(txtTiempoSesion);
+        UiUtil.estiloBotonPrimario(btnGuardar);
+        UiUtil.estiloBotonSecundario(btnNuevo);
+        UiUtil.estiloBotonSecundario(btnCancelar);
+        UiUtil.estiloBotonSecundario(btnModificar);
+        UiUtil.estiloBotonPeligro(btnBaja);
+        UiUtil.estiloBotonExito(btnReactivar);
+        UiUtil.estiloBotonSecundario(btnDesbloquear);
+        UiUtil.estiloBotonSecundario(btnClave);
+        UiUtil.estiloBotonSecundario(btnPermisos);
+        UiUtil.estiloBotonSecundario(btnSalir);
+        // Estilos de botones de configuración general
+        UiUtil.estiloBotonPrimario(btnGuardarConfiguracion);
+        UiUtil.estiloBotonSecundario(btnAplicarATodos);
     }
 
     private JPanel crearUsuarios() {

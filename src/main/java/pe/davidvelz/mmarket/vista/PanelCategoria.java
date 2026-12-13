@@ -49,11 +49,21 @@ public class PanelCategoria extends JPanel implements PanelModulo {
 
     public PanelCategoria(Navegador nav) {
         this.nav = nav;
+        setBackground(Estilo.FONDO_PANEL);
         setLayout(new BorderLayout());
         add(crearContenido(), BorderLayout.CENTER);
         registrarEventos();
         recargar();
         estadoInicial();
+        // Estilos de campos y botones
+        UiUtil.estiloCampoTexto(txtNombre);
+        UiUtil.estiloBotonPrimario(btnGuardar);
+        UiUtil.estiloBotonSecundario(btnNuevo);
+        UiUtil.estiloBotonSecundario(btnCancelar);
+        UiUtil.estiloBotonSecundario(btnModificar);
+        UiUtil.estiloBotonPeligro(btnBaja);
+        UiUtil.estiloBotonExito(btnReactivar);
+        UiUtil.estiloBotonSecundario(btnSalir);
     }
 
     @Override
@@ -64,24 +74,35 @@ public class PanelCategoria extends JPanel implements PanelModulo {
 
     private JPanel crearContenido() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
-        principal.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        principal.setBackground(Estilo.FONDO_PANEL);
+        principal.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
         JLabel titulo = new JLabel("MANTENIMIENTO DE CATEGORÍAS", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
+        titulo.setFont(Estilo.fuenteTitulo(18f));
+        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel datos = new JPanel(new GridBagLayout());
-        datos.setBorder(BorderFactory.createTitledBorder("Datos de la categoría"));
+        datos.setBackground(Estilo.FONDO_TARJETA);
+        datos.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(datos, gbc, 0, "Nombre:", txtNombre);
         UiUtil.agregarFila(datos, gbc, 1, "Estado:", chkActivo);
 
+        JPanel datosPanel = new JPanel(new BorderLayout(8, 8));
+        datosPanel.setBackground(Estilo.FONDO_TARJETA);
+        datosPanel.add(datos, BorderLayout.NORTH);
+
         JPanel centro = new JPanel(new BorderLayout(8, 8));
-        centro.add(datos, BorderLayout.NORTH);
+        centro.setBackground(Estilo.FONDO_PANEL);
+        centro.add(datosPanel, BorderLayout.NORTH);
         centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        botones.setBackground(Estilo.FONDO_TARJETA);
         botones.add(btnNuevo);
         botones.add(btnGuardar);
         botones.add(btnCancelar);
@@ -89,7 +110,11 @@ public class PanelCategoria extends JPanel implements PanelModulo {
         botones.add(btnBaja);
         botones.add(btnReactivar);
         botones.add(btnSalir);
-        principal.add(botones, BorderLayout.SOUTH);
+
+        JPanel sur = new JPanel(new BorderLayout(4, 4));
+        sur.setBackground(Estilo.FONDO_PANEL);
+        sur.add(botones, BorderLayout.SOUTH);
+        principal.add(sur, BorderLayout.SOUTH);
         return principal;
     }
 

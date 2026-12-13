@@ -110,74 +110,75 @@ public class PanelVenta extends JPanel implements PanelModulo {
 
     private JPanel crearContenido() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
-        principal.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        principal.setBackground(Estilo.FONDO_PANEL);
+        principal.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
         JLabel titulo = new JLabel("REGISTRO DE VENTA", JLabel.CENTER);
-        titulo.setFont(Estilo.fuenteTitulo(16f));
-        titulo.setForeground(Estilo.PRIMARIO);
+        titulo.setFont(Estilo.fuenteTitulo(18f));
+        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel datos = new JPanel(new GridBagLayout());
-        datos.setBorder(BorderFactory.createTitledBorder(
+        datos.setBackground(Estilo.FONDO_TARJETA);
+        datos.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
-                "Datos de la venta",
-                javax.swing.border.TitledBorder.LEFT,
-                javax.swing.border.TitledBorder.TOP,
-                Estilo.fuente(13f, true),
-                Estilo.TEXTO_GRIS));
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(datos, gbc, 0, "Código o Nombre:", txtCodigo);
         UiUtil.agregarFila(datos, gbc, 1, "", lblSugerencia);
         UiUtil.agregarFila(datos, gbc, 2, "Cliente (ID o nombre):", cboCliente);
         UiUtil.agregarFila(datos, gbc, 3, "Cantidad:", txtCantidad);
 
-        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 4));
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 6));
+        acciones.setBackground(Estilo.FONDO_TARJETA);
         acciones.add(btnAgregar);
         acciones.add(btnCambiar);
         acciones.add(btnQuitar);
 
+        JPanel datosPanel = new JPanel(new BorderLayout(8, 8));
+        datosPanel.setBackground(Estilo.FONDO_TARJETA);
+        datosPanel.add(datos, BorderLayout.NORTH);
+        datosPanel.add(acciones, BorderLayout.SOUTH);
+
         JPanel carritoPanel = new JPanel(new BorderLayout(6, 6));
-        carritoPanel.setBorder(BorderFactory.createTitledBorder(
+        carritoPanel.setBackground(Estilo.FONDO_TARJETA);
+        carritoPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
-                "Carrito",
-                javax.swing.border.TitledBorder.LEFT,
-                javax.swing.border.TitledBorder.TOP,
-                Estilo.fuente(13f, true),
-                Estilo.TEXTO_GRIS));
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
         carritoPanel.add(acciones, BorderLayout.NORTH);
         carritoPanel.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
-        centro.add(datos, BorderLayout.NORTH);
+        centro.setBackground(Estilo.FONDO_PANEL);
+        centro.add(datosPanel, BorderLayout.NORTH);
         centro.add(carritoPanel, BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
-        JPanel resumen = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 4));
-        resumen.setBorder(BorderFactory.createTitledBorder(
+        JPanel resumen = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 6));
+        resumen.setBackground(Estilo.FONDO_TARJETA);
+        resumen.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
-                "Resumen",
-                javax.swing.border.TitledBorder.LEFT,
-                javax.swing.border.TitledBorder.TOP,
-                Estilo.fuente(13f, true),
-                Estilo.TEXTO_GRIS));
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         resumen.add(new JLabel("Subtotal:"));
         resumen.add(lblSubtotal);
         resumen.add(new JLabel("IVA (16%):"));
         resumen.add(lblIgv);
         JLabel etiquetaTotal = new JLabel("TOTAL:");
         etiquetaTotal.setFont(Estilo.fuente(14f, true));
-        etiquetaTotal.setForeground(Estilo.PRIMARIO);
+        etiquetaTotal.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
         resumen.add(etiquetaTotal);
-        lblTotal.setFont(Estilo.fuente(14f, true));
+        lblTotal.setFont(Estilo.fuente(16f, true));
         lblTotal.setForeground(Estilo.PRIMARIO_OSCURO);
         resumen.add(lblTotal);
 
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        botones.setBackground(Estilo.FONDO_TARJETA);
         botones.add(btnConfirmar);
         botones.add(btnLimpiar);
         botones.add(btnSalir);
 
         JPanel sur = new JPanel(new BorderLayout(4, 4));
+        sur.setBackground(Estilo.FONDO_PANEL);
         sur.add(resumen, BorderLayout.NORTH);
         sur.add(botones, BorderLayout.SOUTH);
         principal.add(sur, BorderLayout.SOUTH);

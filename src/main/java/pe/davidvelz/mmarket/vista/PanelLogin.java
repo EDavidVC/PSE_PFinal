@@ -14,6 +14,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -43,12 +44,20 @@ public class PanelLogin extends JPanel {
     private JPanel crearContenido() {
         JPanel principal = new JPanel(new BorderLayout(10, 10));
         principal.setOpaque(false);
-        principal.setBorder(new EmptyBorder(30, 40, 30, 40));
+        principal.setBorder(new EmptyBorder(40, 60, 40, 60));
 
         JLabel titulo = new JLabel("MINIMARKET DAVIDVELZ", SwingConstants.CENTER);
-        titulo.setFont(Estilo.fuenteTitulo(20f));
-        titulo.setForeground(Estilo.PRIMARIO);
+        titulo.setFont(Estilo.fuenteTitulo(24f));
+        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
         principal.add(titulo, BorderLayout.NORTH);
+
+        JPanel subtituloPanel = new JPanel(new BorderLayout());
+        subtituloPanel.setOpaque(false);
+        JLabel subtitulo = new JLabel("Sistema de Punto de Venta", SwingConstants.CENTER);
+        subtitulo.setFont(Estilo.fuentePequeña(13f));
+        subtitulo.setForeground(Estilo.TEXTO_GRIS);
+        subtituloPanel.add(subtitulo, BorderLayout.CENTER);
+        principal.add(subtituloPanel, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
         formulario.setOpaque(false);
@@ -75,6 +84,17 @@ public class PanelLogin extends JPanel {
         btnIngresar.addActionListener(e -> intentarIngresar());
         txtClave.addActionListener(e -> intentarIngresar());
         btnSalir.addActionListener(e -> confirmarSalida());
+
+        // Aplicar estilos a componentes
+        UiUtil.estiloCampoTexto(txtUsuario);
+        UiUtil.estiloCampoTexto(txtClave);
+        UiUtil.estiloBotonPrimario(btnIngresar);
+        UiUtil.estiloBotonSecundario(btnSalir);
+
+        txtUsuario.setPreferredSize(new java.awt.Dimension(250, 36));
+        txtClave.setPreferredSize(new java.awt.Dimension(250, 36));
+        btnIngresar.setPreferredSize(new java.awt.Dimension(120, 38));
+        btnSalir.setPreferredSize(new java.awt.Dimension(120, 38));
     }
 
     public void reiniciar() {
