@@ -41,6 +41,10 @@ public final class Estilo {
     public static final Color PELIGRO = new Color(211, 47, 47);
     public static final Color ADVERTENCIA = new Color(245, 158, 11);
 
+    // ---------- Acentos para botones (tonos más profundos) ----------
+    public static final Color EXITO_BOTON = new Color(46, 125, 50);
+    public static final Color PELIGRO_BOTON = new Color(183, 28, 28);
+
     // ---------- Bordes ----------
     public static final Color BORDE_SUAVE = new Color(52, 62, 84);
     public static final Color BORDE_MEDIO = new Color(76, 88, 114);

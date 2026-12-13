@@ -26,6 +26,7 @@ import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicGraphicsUtils;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -37,10 +38,12 @@ import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
@@ -416,12 +419,12 @@ public final class UiUtil {
 
     /** Estiliza un botón de peligro (rojo). */
     public static void estiloBotonPeligro(JButton btn) {
-        prepararBoton(btn, Estilo.PELIGRO, Estilo.TEXTO_BLANCO, true);
+        prepararBoton(btn, Estilo.PELIGRO_BOTON, Estilo.TEXTO_BLANCO, true);
     }
 
     /** Estiliza un botón de éxito (verde). */
     public static void estiloBotonExito(JButton btn) {
-        prepararBoton(btn, Estilo.EXITO, Estilo.TEXTO_BLANCO, true);
+        prepararBoton(btn, Estilo.EXITO_BOTON, Estilo.TEXTO_BLANCO, true);
     }
 
     /** Estiliza un botón de tarjeta para los accesos rápidos del inicio. */
@@ -652,6 +655,25 @@ public final class UiUtil {
             g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 14, 14);
             g2.dispose();
             super.paint(g, c);
+        }
+
+        @Override
+        protected void paintText(Graphics g, AbstractButton boton, Rectangle textoRect,
+                                 String texto) {
+            if (boton.isEnabled()) {
+                super.paintText(g, boton, textoRect, texto);
+                return;
+            }
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(boton.getFont());
+            g2.setColor(Estilo.TEXTO_GRIS_CLARO);
+            FontMetrics fm = g2.getFontMetrics();
+            BasicGraphicsUtils.drawStringUnderlineCharAt(g2, texto,
+                    boton.getDisplayedMnemonicIndex(),
+                    textoRect.x, textoRect.y + fm.getAscent());
+            g2.dispose();
         }
     }
 }
