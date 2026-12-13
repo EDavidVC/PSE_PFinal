@@ -57,6 +57,8 @@ public class FrmPrincipal extends JFrame implements Navegador {
     public FrmPrincipal() {
         setTitle("Minimarket Davidvelz");
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        area.setBackground(Estilo.FONDO_PANEL);
+        area.setOpaque(true);
         area.add(panelLogin, LOGIN);
         area.add(panelInicio, INICIO);
         setContentPane(crearContenido());
@@ -103,7 +105,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
 
         JLabel marca = new JLabel("MINIMARKET DAVIDVELZ", SwingConstants.CENTER);
         marca.setFont(Estilo.fuenteTitulo(15f));
-        marca.setForeground(Estilo.PRIMARIO);
+        marca.setForeground(Estilo.PRIMARIO_CLARO);
         marca.setBorder(new EmptyBorder(0, 0, 16, 0));
         lateral.add(marca, BorderLayout.NORTH);
 
@@ -117,7 +119,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
         lblusuario.setBorder(BorderFactory.createEmptyBorder(8, 4, 4, 4));
         lblusuario.setOpaque(false);
         lblusuario.setFont(Estilo.fuente(13f, true));
-        lblusuario.setForeground(Estilo.TEXTO_OSCURO);
+        lblusuario.setForeground(Estilo.TEXTO_GRIS_CLARO);
 
         lblTiempoRestante.setOpaque(false);
         lblTiempoRestante.setFont(Estilo.fuente(12f, false));
@@ -295,7 +297,9 @@ public class FrmPrincipal extends JFrame implements Navegador {
                 + usuario.getRol().getEtiqueta() + "</center></html>");
         setTitle("Minimarket Davidvelz - " + usuario.getUsername());
         actualizarMenu();
+        panelInicio.alMostrar();
         mostrar(INICIO);
+        resaltar(INICIO);
         registrarActividad(); // marca la hora de inicio como última actividad
         actualizarTiempoRestante();
     }
@@ -430,27 +434,16 @@ public class FrmPrincipal extends JFrame implements Navegador {
 
     private JButton botonMenu(String texto, java.awt.event.ActionListener accion, String codigo) {
         JButton boton = new JButton(texto);
-        boton.setHorizontalAlignment(SwingConstants.LEFT);
-        boton.setBorderPainted(false);
-        boton.setFocusPainted(false);
         boton.setName(codigo);
         boton.addActionListener(accion);
-        boton.setFont(Estilo.fuente(13f, false));
-        boton.setForeground(Estilo.TEXTO_OSCURO);
-        boton.setBackground(null);
-        boton.setOpaque(false);
-        boton.setBorder(new EmptyBorder(10, 12, 10, 12));
+        UiUtil.estiloBotonMenu(boton, false);
         return boton;
     }
 
     private void resaltar(String codigo) {
         for (java.awt.Component c : barra.getComponents()) {
             if (c instanceof JButton b) {
-                boolean activo = codigo.equals(b.getName());
-                b.setBackground(activo ? new Color(223, 240, 254) : null);
-                b.setForeground(activo ? Estilo.PRIMARIO : Estilo.TEXTO_OSCURO);
-                b.setFont(Estilo.fuente(13f, activo));
-                b.setOpaque(activo);
+                UiUtil.estiloBotonMenu(b, codigo.equals(b.getName()));
             }
         }
     }

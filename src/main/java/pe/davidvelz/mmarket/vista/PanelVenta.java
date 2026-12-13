@@ -86,6 +86,8 @@ public class PanelVenta extends JPanel implements PanelModulo {
         txtCliente.setColumns(18);
         UiUtil.estiloCampoTexto(txtCodigo);
         UiUtil.estiloCampoTexto(txtCantidad);
+        UiUtil.estiloCampoTexto(txtCliente);
+        UiUtil.estiloComboBase(cboCliente);
         setLayout(new BorderLayout());
         add(crearContenido(), BorderLayout.CENTER);
         registrarEventos();
@@ -115,7 +117,7 @@ public class PanelVenta extends JPanel implements PanelModulo {
 
         JLabel titulo = new JLabel("REGISTRO DE VENTA", JLabel.CENTER);
         titulo.setFont(Estilo.fuenteTitulo(18f));
-        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel datos = new JPanel(new GridBagLayout());
@@ -146,7 +148,7 @@ public class PanelVenta extends JPanel implements PanelModulo {
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 BorderFactory.createEmptyBorder(8, 8, 8, 8)));
         carritoPanel.add(acciones, BorderLayout.NORTH);
-        carritoPanel.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        carritoPanel.add(UiUtil.scroll(tabla), BorderLayout.CENTER);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
         centro.setBackground(Estilo.FONDO_PANEL);
@@ -160,15 +162,19 @@ public class PanelVenta extends JPanel implements PanelModulo {
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         resumen.add(new JLabel("Subtotal:"));
+        lblSubtotal.setFont(Estilo.fuente(13f, true));
+        lblSubtotal.setForeground(Estilo.TEXTO_BLANCO);
         resumen.add(lblSubtotal);
         resumen.add(new JLabel("IVA (16%):"));
+        lblIgv.setFont(Estilo.fuente(13f, true));
+        lblIgv.setForeground(Estilo.TEXTO_BLANCO);
         resumen.add(lblIgv);
         JLabel etiquetaTotal = new JLabel("TOTAL:");
         etiquetaTotal.setFont(Estilo.fuente(14f, true));
-        etiquetaTotal.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        etiquetaTotal.setForeground(Estilo.TEXTO_GRIS_CLARO);
         resumen.add(etiquetaTotal);
         lblTotal.setFont(Estilo.fuente(16f, true));
-        lblTotal.setForeground(Estilo.PRIMARIO_OSCURO);
+        lblTotal.setForeground(Estilo.PRIMARIO_CLARO);
         resumen.add(lblTotal);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
@@ -518,6 +524,15 @@ public class PanelVenta extends JPanel implements PanelModulo {
             super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
             if (value instanceof Cliente cliente) {
                 setText(cliente.getId() + " - " + cliente.getNombre());
+            }
+            setOpaque(true);
+            setBorder(new EmptyBorder(4, 8, 4, 8));
+            if (isSelected) {
+                setBackground(Estilo.PRIMARIO);
+                setForeground(Estilo.TEXTO_BLANCO);
+            } else {
+                setBackground(Estilo.FONDO_CAMPO);
+                setForeground(Estilo.TEXTO_GRIS_CLARO);
             }
             return this;
         }

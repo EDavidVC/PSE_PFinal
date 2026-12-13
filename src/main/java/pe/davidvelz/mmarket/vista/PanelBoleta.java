@@ -61,6 +61,7 @@ public class PanelBoleta extends JPanel implements PanelModulo {
         }
         // Estilos de componentes
         UiUtil.estiloCampoTexto(txtNumero);
+        UiUtil.estiloCombo(cboUltimas);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnBuscar);
         UiUtil.estiloBotonSecundario(btnCerrar);
@@ -78,7 +79,7 @@ public class PanelBoleta extends JPanel implements PanelModulo {
 
         JLabel titulo = new JLabel("MÓDULO DE BOLETA", JLabel.CENTER);
         titulo.setFont(Estilo.fuenteTitulo(18f));
-        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel busqueda = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
@@ -98,21 +99,22 @@ public class PanelBoleta extends JPanel implements PanelModulo {
         detalle.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 BorderFactory.createEmptyBorder(8, 8, 8, 8)));
-        detalle.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        detalle.add(UiUtil.scroll(tabla), BorderLayout.CENTER);
 
         txaBoleta.setEditable(false);
-        txaBoleta.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        txaBoleta.setBorder(BorderFactory.createLineBorder(Estilo.BORDE_SUAVE));
+        UiUtil.estiloAreaTexto(txaBoleta);
         JPanel vista = new JPanel(new BorderLayout(4, 4));
         vista.setBackground(Estilo.FONDO_TARJETA);
         vista.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 BorderFactory.createEmptyBorder(8, 8, 8, 8)));
-        vista.add(new JScrollPane(txaBoleta), BorderLayout.CENTER);
+        vista.add(UiUtil.scroll(txaBoleta, Estilo.FONDO_LATERAL), BorderLayout.CENTER);
 
         JSplitPane splitter = new JSplitPane(JSplitPane.VERTICAL_SPLIT, detalle, vista);
         splitter.setResizeWeight(0.4);
         splitter.setBorder(null);
+        splitter.setBackground(Estilo.FONDO_PANEL);
+        splitter.setDividerSize(8);
         principal.add(splitter, BorderLayout.CENTER);
 
         JPanel resumen = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 6));
@@ -121,15 +123,19 @@ public class PanelBoleta extends JPanel implements PanelModulo {
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)));
         resumen.add(new JLabel("Subtotal:"));
+        lblSubtotal.setFont(Estilo.fuente(13f, true));
+        lblSubtotal.setForeground(Estilo.TEXTO_BLANCO);
         resumen.add(lblSubtotal);
         resumen.add(new JLabel("IVA (16%):"));
+        lblIgv.setFont(Estilo.fuente(13f, true));
+        lblIgv.setForeground(Estilo.TEXTO_BLANCO);
         resumen.add(lblIgv);
         JLabel etiquetaTotal = new JLabel("TOTAL:");
         etiquetaTotal.setFont(Estilo.fuente(14f, true));
-        etiquetaTotal.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        etiquetaTotal.setForeground(Estilo.TEXTO_GRIS_CLARO);
         resumen.add(etiquetaTotal);
         lblTotal.setFont(Estilo.fuente(16f, true));
-        lblTotal.setForeground(Estilo.PRIMARIO_OSCURO);
+        lblTotal.setForeground(Estilo.PRIMARIO_CLARO);
         resumen.add(lblTotal);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));

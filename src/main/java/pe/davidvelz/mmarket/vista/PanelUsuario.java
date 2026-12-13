@@ -83,22 +83,35 @@ public class PanelUsuario extends JPanel implements PanelModulo {
     public PanelUsuario(Navegador nav) {
         this.nav = nav;
         setBackground(Estilo.FONDO_PANEL);
+        setOpaque(true);
         setLayout(new BorderLayout());
         JTabbedPane pestanas = new JTabbedPane();
+        pestanas.setUI(new TabbedPaneOscuro());
+        pestanas.setBackground(Estilo.FONDO_PANEL);
+        pestanas.setForeground(Estilo.TEXTO_GRIS_CLARO);
+        pestanas.setFont(Estilo.fuente(13f, true));
+        pestanas.setOpaque(true);
         pestanas.addTab("Usuarios", crearUsuarios());
         pestanas.addTab("Permisos por rol", crearPermisos());
         pestanas.addTab("Configuración de sesiones", crearConfiguracion());
+        for (int i = 0; i < pestanas.getTabCount(); i++) {
+            pestanas.setForegroundAt(i, Estilo.TEXTO_GRIS_CLARO);
+        }
         add(pestanas, BorderLayout.CENTER);
         registrarEventos();
         recargar();
         estadoInicial();
-        // Estilos de botones del módulo Usuarios
+        // Estilos de campos, combos y botones del módulo Usuarios
         UiUtil.estiloCampoTexto(txtUsuario);
         UiUtil.estiloCampoTexto(txtClave);
         UiUtil.estiloCampoTexto(txtConfirmar);
         UiUtil.estiloCampoTexto(txtNombre);
         UiUtil.estiloCampoTexto(txtTiempoInactividad);
         UiUtil.estiloCampoTexto(txtTiempoSesion);
+        UiUtil.estiloCampoTexto(txtTiempoInactividadDefault);
+        UiUtil.estiloCampoTexto(txtTiempoSesionDefault);
+        UiUtil.estiloCombo(cboRol);
+        UiUtil.estiloCheck(chkActivo);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnNuevo);
         UiUtil.estiloBotonSecundario(btnCancelar);
@@ -116,14 +129,23 @@ public class PanelUsuario extends JPanel implements PanelModulo {
 
     private JPanel crearUsuarios() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
+        principal.setBackground(Estilo.FONDO_PANEL);
         principal.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         JLabel titulo = new JLabel("ADMINISTRACIÓN DE USUARIOS", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
+        titulo.setFont(Estilo.fuenteTitulo(17f));
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
-        formulario.setBorder(BorderFactory.createTitledBorder("Datos del usuario"));
+        formulario.setBackground(Estilo.FONDO_TARJETA);
+        formulario.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
+                "Datos del usuario",
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                Estilo.fuente(13f, true),
+                Estilo.TEXTO_GRIS_CLARO));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(formulario, gbc, 0, "Usuario:", txtUsuario);
         UiUtil.agregarFila(formulario, gbc, 1, "Nombre:", txtNombre);
@@ -135,11 +157,13 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         UiUtil.agregarFila(formulario, gbc, 7, "Tiempo sesión (min):", txtTiempoSesion);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
+        centro.setBackground(Estilo.FONDO_PANEL);
         centro.add(formulario, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        centro.add(UiUtil.scroll(tabla), BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 4));
+        botones.setBackground(Estilo.FONDO_PANEL);
         botones.add(btnNuevo);
         botones.add(btnGuardar);
         botones.add(btnCancelar);
@@ -155,13 +179,17 @@ public class PanelUsuario extends JPanel implements PanelModulo {
 
     private JPanel crearPermisos() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
+        principal.setBackground(Estilo.FONDO_PANEL);
         principal.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         JLabel titulo = new JLabel("PERMISOS CONFIGURADOS EN LA BASE DE DATOS", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
+        titulo.setFont(Estilo.fuenteTitulo(16f));
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
-        principal.add(new JScrollPane(panelPermisos), BorderLayout.CENTER);
+        panelPermisos.setBackground(Estilo.FONDO_PANEL);
+        principal.add(UiUtil.scroll(panelPermisos, Estilo.FONDO_PANEL), BorderLayout.CENTER);
 
         JPanel sur = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        sur.setBackground(Estilo.FONDO_PANEL);
         sur.add(new JLabel("Marque los módulos permitidos y guarde:"));
         sur.add(btnPermisos);
         principal.add(sur, BorderLayout.SOUTH);
@@ -171,20 +199,23 @@ public class PanelUsuario extends JPanel implements PanelModulo {
     /** Pestaña de configuración general de tiempos de sesión. */
     private JPanel crearConfiguracion() {
         JPanel principal = new JPanel(new BorderLayout(10, 8));
+        principal.setBackground(Estilo.FONDO_PANEL);
         principal.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
 
         JLabel titulo = new JLabel("CONFIGURACIÓN GENERAL DE TIEMPOS DE SESIÓN", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
+        titulo.setFont(Estilo.fuenteTitulo(16f));
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
+        formulario.setBackground(Estilo.FONDO_TARJETA);
         formulario.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 "Valores por defecto para nuevos usuarios",
                 javax.swing.border.TitledBorder.LEFT,
                 javax.swing.border.TitledBorder.TOP,
                 Estilo.fuente(13f, true),
-                Estilo.TEXTO_GRIS));
+                Estilo.TEXTO_GRIS_CLARO));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(formulario, gbc, 0,
                 "Límite inactividad por defecto (min):", txtTiempoInactividadDefault);
@@ -193,6 +224,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         principal.add(formulario, BorderLayout.NORTH);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        botones.setBackground(Estilo.FONDO_PANEL);
         btnGuardarConfiguracion.addActionListener(e -> guardarConfiguracionGeneral());
         btnAplicarATodos.addActionListener(e -> aplicarATodosUsuarios());
         botones.add(btnGuardarConfiguracion);
@@ -340,12 +372,20 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         for (Rol rol : controlador.rolesDisponibles()) {
             roles.add(rol);
             JPanel bloque = new JPanel(new GridLayout(0, 1, 4, 4));
-            bloque.setBorder(BorderFactory.createTitledBorder("Rol " + rol.getEtiqueta()));
+            bloque.setBackground(Estilo.FONDO_TARJETA);
+            bloque.setBorder(BorderFactory.createTitledBorder(
+                    BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
+                    "Rol " + rol.getEtiqueta(),
+                    javax.swing.border.TitledBorder.LEFT,
+                    javax.swing.border.TitledBorder.TOP,
+                    Estilo.fuente(13f, true),
+                    Estilo.TEXTO_GRIS_CLARO));
             Set<String> activos = Seguridad.permisosDe(rol);
             List<JCheckBox> lista = new ArrayList<>();
             for (Modulo modulo : modulos) {
                 JCheckBox caja = new JCheckBox(modulo.getNombre() + "  (" + modulo.getCodigo() + ")",
                         activos.contains(modulo.getCodigo()));
+                UiUtil.estiloCheck(caja);
                 bloque.add(caja);
                 lista.add(caja);
             }

@@ -1,11 +1,10 @@
 package pe.davidvelz.mmarket;
 
 import pe.davidvelz.mmarket.vista.FrmPrincipal;
+import pe.davidvelz.mmarket.vista.UiUtil;
 
-import javax.swing.BorderFactory;
 import javax.swing.UIManager;
 import javax.swing.SwingUtilities;
-import java.awt.Color;
 
 public final class Main {
 
@@ -17,12 +16,14 @@ public final class Main {
 
     public static void main(String[] args) {
         try {
-            // Usar el Look and Feel multiplataforma (Metal) que respeta setBackground()
-            // en todos los componentes, permitiendo nuestro control total de colores.
+            // El Look and Feel multiplataforma (Metal) respeta setBackground()
+            // y permite aplicar nuestra paleta oscura de forma uniforme.
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception e) {
             e.printStackTrace();
         }
+        // Debe aplicarse después del Look and Feel y antes de crear la ventana.
+        UiUtil.aplicarTemaGlobal();
         SwingUtilities.invokeLater(() -> new FrmPrincipal().setVisible(true));
     }
 }

@@ -57,6 +57,7 @@ public class PanelCategoria extends JPanel implements PanelModulo {
         estadoInicial();
         // Estilos de campos y botones
         UiUtil.estiloCampoTexto(txtNombre);
+        UiUtil.estiloCheck(chkActivo);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnNuevo);
         UiUtil.estiloBotonSecundario(btnCancelar);
@@ -79,7 +80,7 @@ public class PanelCategoria extends JPanel implements PanelModulo {
 
         JLabel titulo = new JLabel("MANTENIMIENTO DE CATEGORÍAS", JLabel.CENTER);
         titulo.setFont(Estilo.fuenteTitulo(18f));
-        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel datos = new JPanel(new GridBagLayout());
@@ -98,7 +99,7 @@ public class PanelCategoria extends JPanel implements PanelModulo {
         JPanel centro = new JPanel(new BorderLayout(8, 8));
         centro.setBackground(Estilo.FONDO_PANEL);
         centro.add(datosPanel, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        centro.add(UiUtil.scroll(tabla), BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));

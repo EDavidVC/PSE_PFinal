@@ -33,7 +33,7 @@ import java.util.List;
 public class PanelProducto extends JPanel implements PanelModulo {
 
     private static final int STOCK_BAJO = 5;
-    private static final Color COLOR_ALERTA = new Color(190, 30, 30);
+    private static final Color COLOR_ALERTA = new Color(255, 110, 110);
     private static final int COLUMNA_STOCK = 5;
 
     private final ProductoController controlador = new ProductoController();
@@ -71,7 +71,7 @@ public class PanelProducto extends JPanel implements PanelModulo {
         this.nav = nav;
         setBackground(Estilo.FONDO_PANEL);
         lblSugerenciaCodigo.setFont(lblSugerenciaCodigo.getFont().deriveFont(Font.ITALIC, 11f));
-        lblSugerenciaCodigo.setForeground(Estilo.PRIMARIO);
+        lblSugerenciaCodigo.setForeground(Estilo.PRIMARIO_CLARO);
         lblSugerenciaCodigo.setPreferredSize(new Dimension(280, 16));
         tabla.getColumnModel().getColumn(COLUMNA_STOCK).setCellRenderer(new StockRenderer());
         setLayout(new BorderLayout());
@@ -86,6 +86,8 @@ public class PanelProducto extends JPanel implements PanelModulo {
         UiUtil.estiloCampoTexto(txtPrecio);
         UiUtil.estiloCampoTexto(txtStock);
         UiUtil.estiloCampoTexto(txtBuscar);
+        UiUtil.estiloCombo(cboCategoria);
+        UiUtil.estiloCheck(chkActivo);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnNuevo);
         UiUtil.estiloBotonSecundario(btnCancelar);
@@ -111,7 +113,7 @@ public class PanelProducto extends JPanel implements PanelModulo {
 
         JLabel titulo = new JLabel("MANTENIMIENTO DE PRODUCTOS", JLabel.CENTER);
         titulo.setFont(Estilo.fuenteTitulo(18f));
-        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
+        titulo.setForeground(Estilo.PRIMARIO_CLARO);
         principal.add(titulo, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
@@ -146,7 +148,7 @@ public class PanelProducto extends JPanel implements PanelModulo {
         JPanel centro = new JPanel(new BorderLayout(8, 8));
         centro.setBackground(Estilo.FONDO_PANEL);
         centro.add(formPanel, BorderLayout.NORTH);
-        centro.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        centro.add(UiUtil.scroll(tabla), BorderLayout.CENTER);
         principal.add(centro, BorderLayout.CENTER);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));

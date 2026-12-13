@@ -13,11 +13,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.sql.SQLException;
 
 public class PanelLogin extends JPanel {
@@ -37,37 +36,40 @@ public class PanelLogin extends JPanel {
         this.nav = nav;
         setLayout(new BorderLayout());
         setBackground(Estilo.FONDO_PANEL);
+        setOpaque(true);
         add(crearContenido(), BorderLayout.CENTER);
         registrarEventos();
     }
 
     private JPanel crearContenido() {
-        JPanel principal = new JPanel(new BorderLayout(10, 10));
+        JPanel principal = new JPanel(new BorderLayout(10, 18));
         principal.setOpaque(false);
-        principal.setBorder(new EmptyBorder(40, 60, 40, 60));
+        principal.setBorder(new EmptyBorder(60, 120, 60, 120));
 
         JLabel titulo = new JLabel("MINIMARKET DAVIDVELZ", SwingConstants.CENTER);
-        titulo.setFont(Estilo.fuenteTitulo(24f));
-        titulo.setForeground(Estilo.PRIMARIO_MUY_OSCURO);
-        principal.add(titulo, BorderLayout.NORTH);
+        titulo.setFont(Estilo.fuenteTitulo(28f));
+        titulo.setForeground(Estilo.TEXTO_BLANCO);
 
-        JPanel subtituloPanel = new JPanel(new BorderLayout());
-        subtituloPanel.setOpaque(false);
         JLabel subtitulo = new JLabel("Sistema de Punto de Venta", SwingConstants.CENTER);
-        subtitulo.setFont(Estilo.fuentePequeña(13f));
+        subtitulo.setFont(Estilo.fuentePequeña(14f));
         subtitulo.setForeground(Estilo.TEXTO_GRIS);
-        subtituloPanel.add(subtitulo, BorderLayout.CENTER);
-        principal.add(subtituloPanel, BorderLayout.NORTH);
+
+        JPanel encabezado = new JPanel(new GridLayout(2, 1, 0, 4));
+        encabezado.setOpaque(false);
+        encabezado.add(titulo);
+        encabezado.add(subtitulo);
+        principal.add(encabezado, BorderLayout.NORTH);
 
         JPanel formulario = new JPanel(new GridBagLayout());
-        formulario.setOpaque(false);
+        formulario.setOpaque(true);
+        formulario.setBackground(Estilo.FONDO_TARJETA);
         formulario.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(Estilo.BORDE_SUAVE),
                 "Acceso al sistema",
                 javax.swing.border.TitledBorder.CENTER,
                 javax.swing.border.TitledBorder.TOP,
                 Estilo.fuente(14f, true),
-                Estilo.TEXTO_GRIS));
+                Estilo.TEXTO_GRIS_CLARO));
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(formulario, gbc, 0, "Usuario:", txtUsuario);
         UiUtil.agregarFila(formulario, gbc, 1, "Contraseña:", txtClave);
@@ -85,16 +87,15 @@ public class PanelLogin extends JPanel {
         txtClave.addActionListener(e -> intentarIngresar());
         btnSalir.addActionListener(e -> confirmarSalida());
 
-        // Aplicar estilos a componentes
         UiUtil.estiloCampoTexto(txtUsuario);
         UiUtil.estiloCampoTexto(txtClave);
         UiUtil.estiloBotonPrimario(btnIngresar);
         UiUtil.estiloBotonSecundario(btnSalir);
 
-        txtUsuario.setPreferredSize(new java.awt.Dimension(250, 36));
-        txtClave.setPreferredSize(new java.awt.Dimension(250, 36));
-        btnIngresar.setPreferredSize(new java.awt.Dimension(120, 38));
-        btnSalir.setPreferredSize(new java.awt.Dimension(120, 38));
+        txtUsuario.setPreferredSize(new Dimension(250, 38));
+        txtClave.setPreferredSize(new Dimension(250, 38));
+        btnIngresar.setPreferredSize(new Dimension(130, 40));
+        btnSalir.setPreferredSize(new Dimension(130, 40));
     }
 
     public void reiniciar() {
