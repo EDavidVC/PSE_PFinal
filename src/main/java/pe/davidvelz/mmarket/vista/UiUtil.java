@@ -125,8 +125,8 @@ public final class UiUtil {
 
     /** Estiliza un botón secundario (gris suave). */
     public static void estiloBotonSecundario(JButton btn) {
-        btn.setBackground(new Color(235, 235, 235));
-        btn.setForeground(Estilo.TEXTO_OSCURO);
+        btn.setBackground(Estilo.PRIMARIO_CLARO);
+        btn.setForeground(Estilo.TEXTO_BLANCO);
         btn.setFont(Estilo.fuente(13f, false));
         btn.setFocusPainted(false);
         btn.setBorderPainted(false);
@@ -160,6 +160,8 @@ public final class UiUtil {
     public static void estiloCampoTexto(JTextField campo) {
         campo.setFont(Estilo.fuente(13f, false));
         campo.setBorder(new EmptyBorder(6, 8, 6, 8));
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(Estilo.TEXTO_OSCURO);
     }
 
     /** Centra el contenido de las celdas de la tabla (opcional para columnas numéricas). */

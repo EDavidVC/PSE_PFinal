@@ -92,10 +92,13 @@ public class FrmPrincipal extends JFrame implements Navegador {
 
     private JPanel crearContenido() {
         JPanel raiz = new JPanel(new BorderLayout());
+        raiz.setOpaque(true);
+        raiz.setBackground(Estilo.FONDO_PANEL);
 
         JPanel lateral = new JPanel(new BorderLayout(8, 10));
         lateral.setPreferredSize(new Dimension(230, 0));
         lateral.setBorder(BorderFactory.createEmptyBorder(12, 10, 12, 10));
+        lateral.setOpaque(true);
         lateral.setBackground(Estilo.FONDO_LATERAL);
 
         JLabel marca = new JLabel("MINIMARKET DAVIDVELZ", SwingConstants.CENTER);
@@ -108,18 +111,22 @@ public class FrmPrincipal extends JFrame implements Navegador {
         contenedorBotones.setOpaque(false);
         contenedorBotones.add(barra, BorderLayout.CENTER);
         barra.setOpaque(false);
+        barra.setBackground(Estilo.FONDO_LATERAL);
         lateral.add(contenedorBotones, BorderLayout.CENTER);
 
         lblusuario.setBorder(BorderFactory.createEmptyBorder(8, 4, 4, 4));
+        lblusuario.setOpaque(false);
         lblusuario.setFont(Estilo.fuente(13f, true));
         lblusuario.setForeground(Estilo.TEXTO_OSCURO);
 
+        lblTiempoRestante.setOpaque(false);
         lblTiempoRestante.setFont(Estilo.fuente(12f, false));
         lblTiempoRestante.setForeground(Estilo.TEXTO_GRIS);
         lblTiempoRestante.setBorder(new EmptyBorder(4, 4, 10, 4));
 
         JButton btnCerrarSesion = new JButton("Cerrar sesión");
         btnCerrarSesion.addActionListener(e -> cerrarSesion());
+        UiUtil.estiloBotonSecundario(btnCerrarSesion);
         JPanel pie = new JPanel(new BorderLayout(4, 4));
         pie.setOpaque(false);
         pie.add(lblusuario, BorderLayout.NORTH);
@@ -137,7 +144,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
             @Override
             public void windowClosing(WindowEvent e) {
                 int opcion = JOptionPane.showConfirmDialog(FrmPrincipal.this,
-                        "¿Desea salir del sistema?", "Salir", JOptionPane.YES_OPTION);
+                        "¿Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
                 if (opcion == JOptionPane.YES_OPTION) {
                     System.exit(0);
                 }
@@ -370,7 +377,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
             return;
         }
         int opcion = JOptionPane.showConfirmDialog(this,
-                "¿Desea cerrar la sesión actual?", "Cerrar sesión", JOptionPane.YES_OPTION);
+                "¿Desea cerrar la sesión actual?", "Cerrar sesión", JOptionPane.YES_NO_OPTION);
         if (opcion != JOptionPane.YES_OPTION) {
             // Si cancela, reiniciar el temporizador
             iniciarTemporizadorSesion();
@@ -440,7 +447,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
         for (java.awt.Component c : barra.getComponents()) {
             if (c instanceof JButton b) {
                 boolean activo = codigo.equals(b.getName());
-                b.setBackground(activo ? new Color(225, 237, 250) : null);
+                b.setBackground(activo ? new Color(223, 240, 254) : null);
                 b.setForeground(activo ? Estilo.PRIMARIO : Estilo.TEXTO_OSCURO);
                 b.setFont(Estilo.fuente(13f, activo));
                 b.setOpaque(activo);

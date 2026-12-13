@@ -2,8 +2,10 @@ package pe.davidvelz.mmarket;
 
 import pe.davidvelz.mmarket.vista.FrmPrincipal;
 
+import javax.swing.BorderFactory;
 import javax.swing.UIManager;
 import javax.swing.SwingUtilities;
+import java.awt.Color;
 
 public final class Main {
 
@@ -15,13 +17,11 @@ public final class Main {
 
     public static void main(String[] args) {
         try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (Exception ignorado) {
+            // Usar el Look and Feel multiplataforma (Metal) que respeta setBackground()
+            // en todos los componentes, permitiendo nuestro control total de colores.
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         SwingUtilities.invokeLater(() -> new FrmPrincipal().setVisible(true));
     }
