@@ -6,7 +6,6 @@ import pe.davidvelz.mmarket.model.ResultadoLogin;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -136,10 +135,9 @@ public class PanelLogin extends JPanel {
             }
         } catch (SQLException e) {
             if (e.getErrorCode() == 1045) {
-                JOptionPane.showMessageDialog(this,
+                UiUtil.mostrarError(this, "Configuración de base de datos pendiente",
                         "MySQL rechazó al usuario de la aplicación 'davidvelz'.\n\n"
-                                + "Ejecute: mysql -u davidvelz -p < sql/01_crear_base_datos.sql",
-                        "Configuración de base de datos pendiente", JOptionPane.ERROR_MESSAGE);
+                                + "Ejecute: mysql -u davidvelz -p < sql/01_crear_base_datos.sql");
             } else {
                 UiUtil.errorBD(this, "No se pudo validar el ingreso", e);
             }
@@ -171,13 +169,11 @@ public class PanelLogin extends JPanel {
         btnIngresar.setEnabled(false);
         lblEstado.setText("ACCESO BLOQUEADO");
         lblEstado.setForeground(Estilo.PELIGRO);
-        JOptionPane.showMessageDialog(this, mensaje, "Acceso bloqueado", JOptionPane.ERROR_MESSAGE);
+        UiUtil.mostrarError(this, "Acceso bloqueado", mensaje);
     }
 
     private void confirmarSalida() {
-        int opcion = JOptionPane.showConfirmDialog(this,
-                "¿Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
-        if (opcion == JOptionPane.YES_OPTION) {
+        if (UiUtil.confirmar(this, "¿Desea salir del sistema?", "Salir")) {
             System.exit(0);
         }
     }

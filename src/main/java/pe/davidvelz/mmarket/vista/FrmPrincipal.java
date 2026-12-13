@@ -10,7 +10,6 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
@@ -145,9 +144,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                int opcion = JOptionPane.showConfirmDialog(FrmPrincipal.this,
-                        "¿Desea salir del sistema?", "Salir", JOptionPane.YES_NO_OPTION);
-                if (opcion == JOptionPane.YES_OPTION) {
+                if (UiUtil.confirmar(FrmPrincipal.this, "¿Desea salir del sistema?", "Salir")) {
                     System.exit(0);
                 }
             }
@@ -225,9 +222,8 @@ public class FrmPrincipal extends JFrame implements Navegador {
         panelLogin.reiniciar();
         actualizarMenu();
         mostrar(LOGIN);
-        JOptionPane.showMessageDialog(this,
-                motivo + "\n\nPor favor, inicie sesión de nuevo.",
-                "Sesión expirada", JOptionPane.WARNING_MESSAGE);
+        UiUtil.mostrarAviso(this, motivo + "\n\nPor favor, inicie sesión de nuevo.",
+                "Sesión expirada");
     }
 
     /** Registra actividad del usuario: actualiza la fecha de última actividad en BD y en memoria. */
@@ -380,9 +376,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
             mostrar(LOGIN);
             return;
         }
-        int opcion = JOptionPane.showConfirmDialog(this,
-                "¿Desea cerrar la sesión actual?", "Cerrar sesión", JOptionPane.YES_NO_OPTION);
-        if (opcion != JOptionPane.YES_OPTION) {
+        if (!UiUtil.confirmar(this, "¿Desea cerrar la sesión actual?", "Cerrar sesión")) {
             // Si cancela, reiniciar el temporizador
             iniciarTemporizadorSesion();
             return;

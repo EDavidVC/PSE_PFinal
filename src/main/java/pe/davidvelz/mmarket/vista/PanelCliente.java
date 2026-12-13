@@ -9,7 +9,6 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -277,10 +276,8 @@ public class PanelCliente extends JPanel implements PanelModulo {
             return;
         }
         String accion = activar ? "reactivar" : "dar de baja";
-        int opcion = JOptionPane.showConfirmDialog(this,
-                "¿Desea " + accion + " el cliente '" + seleccionado.getNombre() + "'?",
-                "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (opcion != JOptionPane.YES_OPTION) {
+        if (!UiUtil.confirmar(this,
+                "¿Desea " + accion + " el cliente '" + seleccionado.getNombre() + "'?", "Confirmar")) {
             return;
         }
         try {
@@ -301,9 +298,8 @@ public class PanelCliente extends JPanel implements PanelModulo {
 
     private void cancelar() {
         if (editando) {
-            int opcion = JOptionPane.showConfirmDialog(this,
-                    "¿Descartar los cambios?", "Cancelar", JOptionPane.YES_NO_OPTION);
-            if (opcion != JOptionPane.YES_OPTION) {
+            if (!UiUtil.confirmar(this,
+                "¿Descartar los cambios?", "Cancelar")) {
                 return;
             }
         }
@@ -312,9 +308,8 @@ public class PanelCliente extends JPanel implements PanelModulo {
 
     private void salir() {
         if (editando) {
-            int opcion = JOptionPane.showConfirmDialog(this,
-                    "Hay cambios sin guardar. ¿Desea salir?", "Salir", JOptionPane.YES_NO_OPTION);
-            if (opcion != JOptionPane.YES_OPTION) {
+            if (!UiUtil.confirmar(this,
+                "Hay cambios sin guardar. ¿Desea salir?", "Salir")) {
                 return;
             }
         }

@@ -9,33 +9,41 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Dialog;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.Window;
+import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.Locale;
@@ -100,6 +108,8 @@ public final class UiUtil {
         UIManager.put("Button.select", new ColorUIResource(primarioClaro));
         UIManager.put("Button.focus", new ColorUIResource(primarioClaro));
         UIManager.put("Button.font", Estilo.fuente(13f, true));
+        UIManager.put("Button.gradient", null);
+        UIManager.put("Button.is3D", Boolean.FALSE);
 
         UIManager.put("CheckBox.background", new ColorUIResource(fondo));
         UIManager.put("CheckBox.foreground", new ColorUIResource(textoSuave));
@@ -300,18 +310,96 @@ public final class UiUtil {
     }
 
     public static void advertir(Component padre, String mensaje) {
-        JOptionPane.showMessageDialog(padre, mensaje, "Dato inválido", JOptionPane.WARNING_MESSAGE);
+        mostrarMensaje(padre, "Dato inválido", mensaje);
     }
 
     public static void informar(Component padre, String mensaje) {
-        JOptionPane.showMessageDialog(padre, mensaje, "Información", JOptionPane.INFORMATION_MESSAGE);
+        mostrarMensaje(padre, "Información", mensaje);
+    }
+
+    public static void mostrarAviso(Component padre, String mensaje, String titulo) {
+        mostrarMensaje(padre, titulo, mensaje);
+    }
+
+    public static void mostrarError(Component padre, String titulo, String mensaje) {
+        mostrarMensaje(padre, titulo, mensaje);
     }
 
     public static void errorBD(Component padre, String contexto, SQLException e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(padre,
-                contexto + ".\nDetalle técnico: " + e.getMessage(),
-                "Error de base de datos", JOptionPane.ERROR_MESSAGE);
+        mostrarMensaje(padre, "Error de base de datos",
+                contexto + ".\nDetalle técnico: " + e.getMessage());
+    }
+
+    /** Muestra un diálogo de confirmación con botones Sí y No. */
+    public static boolean confirmar(Component padre, String mensaje, String titulo) {
+        return dialogo(padre, titulo, mensaje, true);
+    }
+
+    /** Muestra un diálogo informativo con un único botón Aceptar. */
+    private static void mostrarMensaje(Component padre, String titulo, String mensaje) {
+        dialogo(padre, titulo, mensaje, false);
+    }
+
+    private static boolean dialogo(Component padre, String titulo, String mensaje,
+                                   boolean confirmacion) {
+        Window dueno = padre == null ? null : SwingUtilities.getWindowAncestor(padre);
+        JDialog dialogo = new JDialog(dueno, titulo, Dialog.ModalityType.APPLICATION_MODAL);
+        dialogo.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialogo.setResizable(false);
+
+        JPanel raiz = new JPanel(new BorderLayout(0, 16));
+        raiz.setBackground(Estilo.FONDO_PANEL);
+        raiz.setBorder(new EmptyBorder(20, 24, 16, 24));
+
+        JLabel etiqueta = new JLabel("<html><div style='width: 380px'>"
+                + escaparHtml(mensaje).replace("\n", "<br>") + "</div></html>");
+        etiqueta.setForeground(Estilo.TEXTO_BLANCO);
+        etiqueta.setFont(Estilo.fuente(13f, false));
+        raiz.add(etiqueta, BorderLayout.CENTER);
+
+        boolean[] respuesta = {false};
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        acciones.setOpaque(false);
+
+        if (confirmacion) {
+            JButton no = new JButton("No");
+            estiloBotonSecundario(no);
+            no.addActionListener(e -> dialogo.dispose());
+            JButton si = new JButton("Sí");
+            estiloBotonPrimario(si);
+            si.addActionListener(e -> {
+                respuesta[0] = true;
+                dialogo.dispose();
+            });
+            acciones.add(no);
+            acciones.add(si);
+            dialogo.getRootPane().setDefaultButton(si);
+        } else {
+            JButton aceptar = new JButton("Aceptar");
+            estiloBotonPrimario(aceptar);
+            aceptar.addActionListener(e -> dialogo.dispose());
+            acciones.add(aceptar);
+            dialogo.getRootPane().setDefaultButton(aceptar);
+        }
+
+        raiz.add(acciones, BorderLayout.SOUTH);
+        dialogo.setContentPane(raiz);
+        dialogo.getRootPane().setBorder(BorderFactory.createLineBorder(Estilo.BORDE_MEDIO));
+        dialogo.getRootPane().registerKeyboardAction(e -> dialogo.dispose(),
+                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        dialogo.pack();
+        dialogo.setLocationRelativeTo(padre);
+        dialogo.setVisible(true);
+        return respuesta[0];
+    }
+
+    private static String escaparHtml(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     // ==================== BOTONES ====================

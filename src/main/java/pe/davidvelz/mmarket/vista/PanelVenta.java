@@ -17,7 +17,6 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -442,10 +441,8 @@ public class PanelVenta extends JPanel implements PanelModulo {
                     "Seleccione un cliente de la lista o escriba su ID/nombre exacto.");
             return;
         }
-        int respuesta = JOptionPane.showConfirmDialog(this,
-                "Confirmar venta por " + UiUtil.money(carrito.getTotal()) + " para "
-                + cliente.getNombre() + "?", "Confirmar venta", JOptionPane.YES_NO_OPTION);
-        if (respuesta != JOptionPane.YES_OPTION) {
+        if (!UiUtil.confirmar(this,
+                "Confirmar venta por " + UiUtil.money(carrito.getTotal()) + " para " + cliente.getNombre() + "?", "Confirmar venta")) {
             return;
         }
         try {
@@ -466,9 +463,8 @@ public class PanelVenta extends JPanel implements PanelModulo {
 
     private void limpiar() {
         if (!carrito.estaVacio()) {
-            int opcion = JOptionPane.showConfirmDialog(this,
-                    "¿Vaciar el carrito?", "Limpiar", JOptionPane.YES_NO_OPTION);
-            if (opcion != JOptionPane.YES_OPTION) {
+            if (!UiUtil.confirmar(this,
+                "¿Vaciar el carrito?", "Limpiar")) {
                 return;
             }
         }
@@ -506,10 +502,8 @@ public class PanelVenta extends JPanel implements PanelModulo {
 
     private void salir() {
         if (!carrito.estaVacio()) {
-            int opcion = JOptionPane.showConfirmDialog(this,
-                    "Hay productos en el carrito. ¿Desea salir sin vender?",
-                    "Salir", JOptionPane.YES_NO_OPTION);
-            if (opcion != JOptionPane.YES_OPTION) {
+            if (!UiUtil.confirmar(this,
+                "Hay productos en el carrito. ¿Desea salir sin vender?", "Salir")) {
                 return;
             }
         }
