@@ -290,7 +290,8 @@ public class FrmPrincipal extends JFrame implements Navegador {
         limpiarPaneles();
         crearPanelesAutorizados();
         lblusuario.setText("<html><center>" + usuario.getNombre() + "<br>"
-                + usuario.getRol().getEtiqueta() + "</center></html>");
+                + usuario.getRol().getEtiqueta() + "<br>Turno: "
+                + usuario.describirTurno() + "</center></html>");
         setTitle("Minimarket Davidvelz - " + usuario.getUsername());
         actualizarMenu();
         panelInicio.alMostrar();

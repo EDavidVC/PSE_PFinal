@@ -5,5 +5,6 @@ public enum EstadoLogin {
     USUARIO_NO_EXISTE,
     CLAVE_INCORRECTA,
     BLOQUEADO,
-    INACTIVO
+    INACTIVO,
+    FUERA_DE_TURNO
 }

@@ -2,9 +2,11 @@ package pe.davidvelz.mmarket.controlador;
 
 import pe.davidvelz.mmarket.dao.UsuarioDAO;
 import pe.davidvelz.mmarket.model.Rol;
+import pe.davidvelz.mmarket.model.Turno;
 import pe.davidvelz.mmarket.model.Usuario;
 
 import java.sql.SQLException;
+import java.time.LocalTime;
 import java.util.List;
 
 public class UsuarioController {
@@ -88,6 +90,30 @@ public class UsuarioController {
             throw new IllegalArgumentException("El tiempo de sesión no puede ser negativo.");
         }
         dao.actualizarTiemposSesion(idUsuario, tiempoInactividad, tiempoSesion);
+    }
+
+    public void actualizarTurno(int idUsuario, Turno turno, LocalTime inicio, LocalTime fin)
+            throws SQLException {
+        if (idUsuario <= 0) {
+            throw new IllegalArgumentException("Seleccione un usuario.");
+        }
+        if (turno == null) {
+            throw new IllegalArgumentException("Seleccione un turno.");
+        }
+        if (turno == Turno.PERSONALIZADO) {
+            if (inicio == null || fin == null) {
+                throw new IllegalArgumentException(
+                        "Indique la hora de ingreso y salida del turno personalizado.");
+            }
+            if (inicio.equals(fin)) {
+                throw new IllegalArgumentException(
+                        "La hora de ingreso y salida del turno no pueden ser iguales.");
+            }
+        } else {
+            inicio = null;
+            fin = null;
+        }
+        dao.actualizarTurno(idUsuario, turno, inicio, fin);
     }
 
     /** Lee el valor general por defecto de inactividad (minutos). */

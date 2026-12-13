@@ -4,6 +4,7 @@ import pe.davidvelz.mmarket.controlador.Seguridad;
 import pe.davidvelz.mmarket.controlador.UsuarioController;
 import pe.davidvelz.mmarket.model.Modulo;
 import pe.davidvelz.mmarket.model.Rol;
+import pe.davidvelz.mmarket.model.Turno;
 import pe.davidvelz.mmarket.model.Usuario;
 
 import javax.swing.BorderFactory;
@@ -26,6 +27,9 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -42,6 +46,10 @@ public class PanelUsuario extends JPanel implements PanelModulo {
     private final JPasswordField txtClave = new JPasswordField(18);
     private final JPasswordField txtConfirmar = new JPasswordField(18);
     private final JTextField txtNombre = new JTextField(22);
+    private final JComboBox<Turno> cboTurno = new JComboBox<>(Turno.values());
+    private final JTextField txtTurnoInicio = new JTextField(5);
+    private final JTextField txtTurnoFin = new JTextField(5);
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
     /** Tiempo límite de inactividad en minutos (por usuario). */
     private final JTextField txtTiempoInactividad = new JTextField(8);
     /** Tiempo total de sesión en minutos (por usuario). */
@@ -56,7 +64,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
     private final JButton btnAplicarATodos = new JButton("Aplicar a todos los usuarios");
 
     private final javax.swing.table.DefaultTableModel modelo = UiUtil.modelo(
-            "ID", "Usuario", "Nombre", "Rol", "Estado", "Bloqueado");
+            "ID", "Usuario", "Nombre", "Rol", "Turno", "Estado", "Bloqueado");
     private final JTable tabla = UiUtil.tabla(modelo);
 
     private final JButton btnNuevo = new JButton("Nuevo");
@@ -105,11 +113,16 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         UiUtil.estiloCampoTexto(txtClave);
         UiUtil.estiloCampoTexto(txtConfirmar);
         UiUtil.estiloCampoTexto(txtNombre);
+        UiUtil.estiloCampoTexto(txtTurnoInicio);
+        UiUtil.estiloCampoTexto(txtTurnoFin);
         UiUtil.estiloCampoTexto(txtTiempoInactividad);
         UiUtil.estiloCampoTexto(txtTiempoSesion);
         UiUtil.estiloCampoTexto(txtTiempoInactividadDefault);
         UiUtil.estiloCampoTexto(txtTiempoSesionDefault);
         UiUtil.estiloCombo(cboRol);
+        UiUtil.estiloCombo(cboTurno);
+        cboTurno.setToolTipText("Mañana 07:00–13:00 · Tarde 13:00–21:00 · "
+                + "Personalizado para reemplazos");
         UiUtil.estiloCheck(chkActivo);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnNuevo);
@@ -145,15 +158,24 @@ public class PanelUsuario extends JPanel implements PanelModulo {
                 javax.swing.border.TitledBorder.TOP,
                 Estilo.fuente(13f, true),
                 Estilo.TEXTO_GRIS_CLARO));
+        JPanel horarioTurno = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        horarioTurno.setOpaque(false);
+        horarioTurno.add(txtTurnoInicio);
+        JLabel separadorHora = new JLabel("a");
+        separadorHora.setForeground(Estilo.TEXTO_GRIS_CLARO);
+        horarioTurno.add(separadorHora);
+        horarioTurno.add(txtTurnoFin);
         GridBagConstraints gbc = new GridBagConstraints();
         UiUtil.agregarFila(formulario, gbc, 0, "Usuario:", txtUsuario);
         UiUtil.agregarFila(formulario, gbc, 1, "Nombre:", txtNombre);
         UiUtil.agregarFila(formulario, gbc, 2, "Rol:", cboRol);
         UiUtil.agregarFila(formulario, gbc, 3, "Contraseña:", txtClave);
         UiUtil.agregarFila(formulario, gbc, 4, "Confirmar contraseña:", txtConfirmar);
-        UiUtil.agregarFila(formulario, gbc, 5, "Estado:", chkActivo);
-        UiUtil.agregarFila(formulario, gbc, 6, "Límite inactividad (min):", txtTiempoInactividad);
-        UiUtil.agregarFila(formulario, gbc, 7, "Tiempo sesión (min):", txtTiempoSesion);
+        UiUtil.agregarFila(formulario, gbc, 5, "Turno:", cboTurno);
+        UiUtil.agregarFila(formulario, gbc, 6, "Horario (HH:mm):", horarioTurno);
+        UiUtil.agregarFila(formulario, gbc, 7, "Estado:", chkActivo);
+        UiUtil.agregarFila(formulario, gbc, 8, "Límite inactividad (min):", txtTiempoInactividad);
+        UiUtil.agregarFila(formulario, gbc, 9, "Tiempo sesión (min):", txtTiempoSesion);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
         centro.setBackground(Estilo.FONDO_PANEL);
@@ -232,7 +254,8 @@ public class PanelUsuario extends JPanel implements PanelModulo {
 
         JLabel nota = new JLabel(
                 "<html>Estos valores se aplican a los usuarios <b>nuevos</b> al crearlos. "
-                + "Use «Aplicar a todos» para actualizar también a los usuarios ya existentes.</html>");
+                + "Use «Aplicar a todos» para actualizar también a los usuarios ya existentes."
+                + "<br>Los turnos se asignan por usuario en la pestaña «Usuarios».</html>");
         nota.setFont(Estilo.fuente(11f, false));
         nota.setForeground(Estilo.TEXTO_GRIS);
         principal.add(nota, BorderLayout.SOUTH);
@@ -251,6 +274,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         btnClave.addActionListener(e -> cambiarClave());
         btnPermisos.addActionListener(e -> guardarPermisos());
         btnSalir.addActionListener(e -> nav.abrir("INICIO"));
+        cboTurno.addActionListener(e -> actualizarHorarioTurno());
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -351,7 +375,8 @@ public class PanelUsuario extends JPanel implements PanelModulo {
             usuarios = controlador.listar(true);
             for (Usuario u : usuarios) {
                 modelo.addRow(new Object[]{u.getId(), u.getUsername(), u.getNombre(),
-                        u.getRol().getEtiqueta(), u.isActivo() ? "Activo" : "Inactivo",
+                        u.getRol().getEtiqueta(), u.describirTurno(),
+                        u.isActivo() ? "Activo" : "Inactivo",
                         u.isBloqueado() ? "Sí" : "No"});
             }
         } catch (SQLException e) {
@@ -397,6 +422,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         txtUsuario.setEditable(false);
         txtNombre.setEnabled(false);
         cboRol.setEnabled(false);
+        cboTurno.setEnabled(false);
         chkActivo.setEnabled(false);
         txtTiempoInactividad.setEnabled(false);
         txtTiempoSesion.setEnabled(false);
@@ -412,6 +438,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         btnClave.setEnabled(seleccionado != null);
         btnSalir.setEnabled(true);
         tabla.setEnabled(true);
+        actualizarHorarioTurno();
     }
 
     private void estadoEdicion() {
@@ -419,6 +446,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         txtUsuario.setEditable(nuevoRegistro);
         txtNombre.setEnabled(true);
         cboRol.setEnabled(true);
+        cboTurno.setEnabled(true);
         chkActivo.setEnabled(true);
         txtTiempoInactividad.setEnabled(true);
         txtTiempoSesion.setEnabled(true);
@@ -434,6 +462,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         btnClave.setEnabled(false);
         btnSalir.setEnabled(false);
         tabla.setEnabled(false);
+        actualizarHorarioTurno();
         txtNombre.requestFocus();
     }
 
@@ -457,6 +486,9 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         txtUsuario.setText("");
         txtNombre.setText("");
         cboRol.setSelectedIndex(0);
+        cboTurno.setSelectedItem(Turno.SIN_TURNO);
+        txtTurnoInicio.setText("");
+        txtTurnoFin.setText("");
         // Usar valores por defecto de la configuración general si están disponibles
         try {
             txtTiempoInactividad.setText(
@@ -482,6 +514,11 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         txtUsuario.setText(seleccionado.getUsername());
         txtNombre.setText(seleccionado.getNombre());
         cboRol.setSelectedItem(seleccionado.getRol());
+        cboTurno.setSelectedItem(seleccionado.getTurno());
+        if (seleccionado.getTurno() == Turno.PERSONALIZADO) {
+            txtTurnoInicio.setText(formatearHora(seleccionado.getTurnoInicio()));
+            txtTurnoFin.setText(formatearHora(seleccionado.getTurnoFin()));
+        }
         txtTiempoInactividad.setText(
                 seleccionado.getTiempoLimiteInactividad() == null ? ""
                         : String.valueOf(seleccionado.getTiempoLimiteInactividad()));
@@ -496,22 +533,36 @@ public class PanelUsuario extends JPanel implements PanelModulo {
 
     private void guardar() {
         Rol rol = cboRol.getItemAt(cboRol.getSelectedIndex());
+        Turno turno = (Turno) cboTurno.getSelectedItem();
+        if (turno == null) {
+            turno = Turno.SIN_TURNO;
+        }
         try {
+            LocalTime inicioTurno = null;
+            LocalTime finTurno = null;
+            if (turno == Turno.PERSONALIZADO) {
+                inicioTurno = parsearHora(txtTurnoInicio.getText(), "ingreso");
+                finTurno = parsearHora(txtTurnoFin.getText(), "salida");
+                if (inicioTurno.equals(finTurno)) {
+                    throw new IllegalArgumentException(
+                            "La hora de ingreso y salida del turno no pueden ser iguales.");
+                }
+            }
             if (nuevoRegistro) {
                 int idCreado = controlador.guardar(txtUsuario.getText(),
                         new String(txtClave.getPassword()), txtNombre.getText(), rol);
-                // Guardar tiempos de sesión para el usuario nuevo
                 Integer tiempoInactividad = parsearTiempo(txtTiempoInactividad.getText());
                 Integer tiempoSesion = parsearTiempo(txtTiempoSesion.getText());
                 controlador.actualizarTiemposSesion(idCreado, tiempoInactividad, tiempoSesion);
+                controlador.actualizarTurno(idCreado, turno, inicioTurno, finTurno);
             } else {
                 controlador.actualizar(seleccionado, txtNombre.getText(), rol,
                         chkActivo.isSelected(), nav.getUsuario());
-                // Guardar tiempos de sesión para el usuario existente
                 Integer tiempoInactividad = parsearTiempo(txtTiempoInactividad.getText());
                 Integer tiempoSesion = parsearTiempo(txtTiempoSesion.getText());
                 controlador.actualizarTiemposSesion(seleccionado.getId(), tiempoInactividad,
                         tiempoSesion);
+                controlador.actualizarTurno(seleccionado.getId(), turno, inicioTurno, finTurno);
             }
             recargar();
             seleccionado = null;
@@ -522,6 +573,42 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         } catch (SQLException e) {
             UiUtil.errorBD(this, "No se pudo guardar el usuario", e);
         }
+    }
+
+    private void actualizarHorarioTurno() {
+        Turno turno = (Turno) cboTurno.getSelectedItem();
+        boolean personalizado = turno == Turno.PERSONALIZADO;
+        boolean habilitado = editando && personalizado;
+        txtTurnoInicio.setEnabled(habilitado);
+        txtTurnoFin.setEnabled(habilitado);
+        if (turno == null || personalizado) {
+            return;
+        }
+        if (turno == Turno.SIN_TURNO) {
+            txtTurnoInicio.setText("");
+            txtTurnoFin.setText("");
+        } else {
+            txtTurnoInicio.setText(turno.getInicio().format(FORMATO_HORA));
+            txtTurnoFin.setText(turno.getFin().format(FORMATO_HORA));
+        }
+    }
+
+    private LocalTime parsearHora(String texto, String campo) {
+        String valor = texto == null ? "" : texto.trim();
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Indique la hora de " + campo + " del turno (HH:mm).");
+        }
+        try {
+            return LocalTime.parse(valor, FORMATO_HORA);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    "La hora de " + campo + " debe tener el formato HH:mm (ejemplo: 07:00).");
+        }
+    }
+
+    private String formatearHora(LocalTime hora) {
+        return hora == null ? "" : hora.format(FORMATO_HORA);
     }
 
     /** Parsea un campo de texto a entero. Si está vacío, usa el valor por defecto general de la BD. */

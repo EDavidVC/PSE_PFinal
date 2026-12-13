@@ -147,13 +147,23 @@ Pestaña **Usuarios**: alta de cajeros o administradores, modificación de nombr
 baja y reactivación lógicas, desbloqueo y cambio de contraseña (hash SHA-256).
 El sistema impide desactivar el propio usuario y dejar sin administradores activos.
 
+Cada usuario tiene un **turno** que define cuándo puede iniciar sesión:
+
+- **Mañana**: 07:00–13:00.
+- **Tarde**: 13:00–21:00.
+- **Personalizado**: hora de ingreso y salida definidas por el administrador, útil para reemplazos.
+- **Sin turno**: sin restricción de horario.
+
+Fuera del turno asignado el sistema rechaza el ingreso y muestra el horario al usuario.
+El turno se ve en la tabla de usuarios y en el panel lateral de la sesión.
+
 Pestaña **Permisos por rol**: casillas por módulo para cada rol de la BD.
 
 ## 5. Ejecutar
 
 ### IntelliJ IDEA
 1. `File → Open` sobre esta carpeta.
-2. Ejecutar `pe.davidvelz.minimarket.Main`.
+2. Ejecutar `pe.davidvelz.mmarket.Main`.
 
 > `ConexionBD` busca `db.properties` en el classpath y, si el IDE no lo copia a
 > `out/production/...`, lo busca en `src/main/resources/`. Lo mismo hace con el driver
@@ -164,13 +174,13 @@ Pestaña **Permisos por rol**: casillas por módulo para cada rol de la BD.
 ```bash
 bash scripts/compilar.sh
 bash scripts/ejecutar.sh
-java -cp "out:lib/*" pe.davidvelz.minimarket.PruebaConexion
+java -cp "out/production/proyecto final:lib/*" pe.davidvelz.mmarket.PruebaConexion
 ```
 
 ## 6. Estructura MVC
 
 ```
-src/main/java/pe/davidvelz/minimarket/
+src/main/java/pe/davidvelz/mmarket/
 ├── Main.java                  Punto de entrada (abre FrmPrincipal)
 ├── PruebaConexion.java        Prueba de JDBC
 ├── config/ConexionBD.java     Única puerta a MySQL (db.properties + driver)
@@ -212,6 +222,8 @@ Los paneles piden al `Navegador` que cambie de `JPanel`, nunca crean ventanas.
 | Control de sesiones | Temporizador en `FrmPrincipal`: cierra sesión por inactividad o tiempo total; muestra tiempo restante en el panel lateral |
 | Tiempos de sesión por usuario | Columnas `tiempo_limite_inactividad` y `tiempo_total_sesion` en `usuario` (default **10 min**); editables desde `PanelUsuario` |
 | Configuración general de tiempos | Tabla `configuracion`: valores por defecto para nuevos usuarios; aplicación masiva a todos los usuarios existentes desde `PanelUsuario → Configuración de sesiones` |
+| Turnos por usuario | Columnas `turno`, `turno_inicio` y `turno_fin` en `usuario`: Mañana 07:00–13:00, Tarde 13:00–21:00, Personalizado y Sin turno desde `PanelUsuario` |
+| Bloqueo fuera de turno | `UsuarioDAO.verificar()` rechaza el login con `FUERA_DE_TURNO`; `PanelLogin` muestra el horario asignado |
 | Boleta | `PanelBoleta` + `BoletaController` + `BoletaDAO`: consulta, últimas boletas, detalle, vista previa y guardado en `boletas/B00000001.txt` |
 
 ### Control de sesiones (tiempos de inactividad y duración)
@@ -230,6 +242,7 @@ En el módulo **Usuarios** hay tres pestañas:
 1. **Usuarios**: alta, edición y baja de usuarios. Cada usuario tiene sus propios campos:
    - **Límite inactividad (min)**: minutos sin actividad antes de cerrar la sesión. Predeterminado: **10**.
    - **Tiempo sesión (min)**: minutos totales de sesión antes de obligar a iniciar sesión de nuevo. Predeterminado: **10**.
+   - **Turno**: Mañana, Tarde, Personalizado (con hora de ingreso y salida) o Sin turno.
 
 2. **Permisos por rol**: asigna módulos a cada rol (ADMIN, CAJERO).
 
@@ -247,7 +260,7 @@ Inactividad: 5 min
 Sesión: 45 min
 ```
 
-Si el usuario no interactúa, un temporizador revisa cada minuto si se excedió algún límite. Al expirar, el sistema cierra la sesión automáticamente, muestra un aviso y vuelve al login.
+El nombre, el rol y el turno del usuario aparecen sobre el tiempo restante. Si el usuario no interactúa, un temporizador revisa cada minuto si se excedió algún límite. Al expirar, el sistema cierra la sesión automáticamente, muestra un aviso y vuelve al login.
 
 #### Migración
 
@@ -256,6 +269,7 @@ Para bases de datos existentes, ejecutar los scripts en orden:
 ```bash
 mysql -u root -p < sql/05_tiempos_sesion.sql
 mysql -u root -p < sql/06_configuracion_sesion.sql
+mysql -u davidvelz -p < sql/08_turnos.sql
 ```
 
 ### Reglas de cálculo

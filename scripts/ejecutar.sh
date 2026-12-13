@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bash scripts/compilar.sh
-java -cp "out:lib/*" pe.davidvelz.minimarket.Main
+java -cp "out/production/proyecto final:lib/*" pe.davidvelz.mmarket.Main

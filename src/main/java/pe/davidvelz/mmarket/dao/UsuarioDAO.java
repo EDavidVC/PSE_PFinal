@@ -4,6 +4,7 @@ import pe.davidvelz.mmarket.config.ConexionBD;
 import pe.davidvelz.mmarket.model.EstadoLogin;
 import pe.davidvelz.mmarket.model.ResultadoLogin;
 import pe.davidvelz.mmarket.model.Rol;
+import pe.davidvelz.mmarket.model.Turno;
 import pe.davidvelz.mmarket.model.Usuario;
 
 import java.sql.Connection;
@@ -11,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class UsuarioDAO {
     private static final String COLUMNAS = "id_usuario, username, password_hash, nombre, rol, "
                                          + "activo, intentos_fallidos, bloqueado, "
                                          + "tiempo_limite_inactividad, tiempo_total_sesion, "
+                                         + "turno, turno_inicio, turno_fin, "
                                          + "fecha_inicio_sesion, fecha_ultima_actividad";
 
     public Usuario buscarPorUsername(String username) throws SQLException {
@@ -162,6 +165,10 @@ public class UsuarioDAO {
                     return new ResultadoLogin(EstadoLogin.CLAVE_INCORRECTA, null,
                             MAX_INTENTOS - intentos);
                 }
+                if (!u.estaEnTurno(LocalTime.now())) {
+                    cn.rollback();
+                    return new ResultadoLogin(EstadoLogin.FUERA_DE_TURNO, u, MAX_INTENTOS);
+                }
                 try (PreparedStatement ps = cn.prepareStatement(
                         "UPDATE usuario SET intentos_fallidos = 0, "
                                 + "fecha_inicio_sesion = NOW(), fecha_ultima_actividad = NOW() "
@@ -175,6 +182,7 @@ public class UsuarioDAO {
                         u.getId(), u.getUsername(), u.getPasswordHash(), u.getNombre(), u.getRol(),
                         u.isActivo(), u.getIntentosFallidos(), u.isBloqueado(),
                         u.getTiempoLimiteInactividad(), u.getTiempoTotalSesion(),
+                        u.getTurno(), u.getTurnoInicio(), u.getTurnoFin(),
                         LocalDateTime.now(), LocalDateTime.now());
                 return new ResultadoLogin(EstadoLogin.OK, usuarioSesion, MAX_INTENTOS);
             } catch (SQLException e) {
@@ -206,6 +214,20 @@ public class UsuarioDAO {
             ps.setObject(1, tiempoLimiteInactividad);
             ps.setObject(2, tiempoTotalSesion);
             ps.setInt(3, idUsuario);
+            ps.executeUpdate();
+        }
+    }
+
+    public void actualizarTurno(int idUsuario, Turno turno, LocalTime inicio, LocalTime fin)
+            throws SQLException {
+        try (Connection cn = ConexionBD.getConexion();
+             PreparedStatement ps = cn.prepareStatement(
+                     "UPDATE usuario SET turno = ?, turno_inicio = ?, turno_fin = ? "
+                             + "WHERE id_usuario = ?")) {
+            ps.setString(1, turno.name());
+            ps.setObject(2, inicio);
+            ps.setObject(3, fin);
+            ps.setInt(4, idUsuario);
             ps.executeUpdate();
         }
     }
@@ -287,6 +309,15 @@ public class UsuarioDAO {
     }
 
     private Usuario mapear(ResultSet rs) throws SQLException {
+        Turno turno = Turno.SIN_TURNO;
+        String valorTurno = rs.getString("turno");
+        if (valorTurno != null) {
+            try {
+                turno = Turno.valueOf(valorTurno);
+            } catch (IllegalArgumentException e) {
+                turno = Turno.SIN_TURNO;
+            }
+        }
         return new Usuario(
                 rs.getInt("id_usuario"),
                 rs.getString("username"),
@@ -298,6 +329,9 @@ public class UsuarioDAO {
                 rs.getBoolean("bloqueado"),
                 rs.getObject("tiempo_limite_inactividad", Integer.class),
                 rs.getObject("tiempo_total_sesion", Integer.class),
+                turno,
+                rs.getObject("turno_inicio", LocalTime.class),
+                rs.getObject("turno_fin", LocalTime.class),
                 rs.getObject("fecha_inicio_sesion", LocalDateTime.class),
                 rs.getObject("fecha_ultima_actividad", LocalDateTime.class));
     }

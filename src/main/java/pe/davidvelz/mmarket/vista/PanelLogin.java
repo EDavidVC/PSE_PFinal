@@ -131,6 +131,7 @@ public class PanelLogin extends JPanel {
                 }
                 case BLOQUEADO -> bloquear("El usuario está bloqueado. Solicite el desbloqueo al administrador.");
                 case INACTIVO -> UiUtil.advertir(this, "El usuario está inactivo.");
+                case FUERA_DE_TURNO -> mostrarFueraDeTurno(resultado);
                 case USUARIO_NO_EXISTE, CLAVE_INCORRECTA -> registrarFallo(resultado);
             }
         } catch (SQLException e) {
@@ -146,6 +147,17 @@ public class PanelLogin extends JPanel {
                 btnIngresar.setEnabled(true);
             }
         }
+    }
+
+    private void mostrarFueraDeTurno(ResultadoLogin resultado) {
+        String horario = resultado.getUsuario() == null
+                ? "" : resultado.getUsuario().describirTurno();
+        lblEstado.setText("Fuera de su turno");
+        lblEstado.setForeground(Estilo.ADVERTENCIA);
+        UiUtil.mostrarAviso(this,
+                "No puede ingresar fuera de su horario de turno.\n\n"
+                        + "Turno asignado: " + horario,
+                "Fuera de turno");
     }
 
     private void registrarFallo(ResultadoLogin resultado) {
