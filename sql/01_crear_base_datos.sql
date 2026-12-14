@@ -127,6 +127,18 @@ CREATE TABLE IF NOT EXISTS boleta (
     CONSTRAINT fk_boleta_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
+CREATE TABLE IF NOT EXISTS cierre_caja (
+    id_cierre       INT           NOT NULL AUTO_INCREMENT,
+    id_usuario      INT           NOT NULL,
+    fecha_cierre    DATETIME      NOT NULL,
+    cantidad_ventas INT           NOT NULL DEFAULT 0,
+    total_ventas    DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    observacion     VARCHAR(200)  NULL,
+    PRIMARY KEY (id_cierre),
+    KEY idx_cierre_usuario_fecha (id_usuario, fecha_cierre),
+    CONSTRAINT fk_cierre_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
 INSERT INTO rol (nombre, descripcion, activo) VALUES
     ('ADMIN',  'Administrador: acceso total', 1),
     ('CAJERO', 'Cajero: ventas y clientes', 1)
@@ -139,14 +151,16 @@ INSERT INTO modulo (codigo, nombre, descripcion) VALUES
     ('CATEGORIAS',  'Categorías',  'Alta, consulta y baja lógica'),
     ('PRODUCTOS',   'Productos',   'Catálogo, precios y stock'),
     ('BOLETA',      'Boleta',      'Consulta e impresión de boletas'),
+    ('CAJA',        'Cierre de caja', 'Cierre de turno e informe de ventas'),
     ('USUARIOS',    'Usuarios',    'Alta de cajeros/admins y permisos')
 ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), descripcion = VALUES(descripcion);
 
 INSERT IGNORE INTO rol_modulo (rol_nombre, modulo_codigo) VALUES
     ('ADMIN', 'INICIO'), ('ADMIN', 'VENTAS'), ('ADMIN', 'CLIENTES'),
     ('ADMIN', 'CATEGORIAS'), ('ADMIN', 'PRODUCTOS'), ('ADMIN', 'BOLETA'),
-    ('ADMIN', 'USUARIOS'),
-    ('CAJERO', 'INICIO'), ('CAJERO', 'VENTAS'), ('CAJERO', 'CLIENTES');
+    ('ADMIN', 'CAJA'), ('ADMIN', 'USUARIOS'),
+    ('CAJERO', 'INICIO'), ('CAJERO', 'VENTAS'), ('CAJERO', 'CLIENTES'),
+    ('CAJERO', 'CAJA');
 
 INSERT INTO usuario (username, password_hash, nombre, rol, activo, intentos_fallidos, bloqueado)
 VALUES

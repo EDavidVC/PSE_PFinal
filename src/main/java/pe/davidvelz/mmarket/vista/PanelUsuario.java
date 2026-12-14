@@ -122,7 +122,7 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         UiUtil.estiloCombo(cboRol);
         UiUtil.estiloCombo(cboTurno);
         cboTurno.setToolTipText("Mañana 07:00–13:00 · Tarde 13:00–21:00 · "
-                + "Personalizado para reemplazos");
+                + "Personalizado para reemplazos. Acceso: 10 min antes y 20 min después.");
         UiUtil.estiloCheck(chkActivo);
         UiUtil.estiloBotonPrimario(btnGuardar);
         UiUtil.estiloBotonSecundario(btnNuevo);
@@ -255,7 +255,8 @@ public class PanelUsuario extends JPanel implements PanelModulo {
         JLabel nota = new JLabel(
                 "<html>Estos valores se aplican a los usuarios <b>nuevos</b> al crearlos. "
                 + "Use «Aplicar a todos» para actualizar también a los usuarios ya existentes."
-                + "<br>Los turnos se asignan por usuario en la pestaña «Usuarios».</html>");
+                + "<br>Los turnos se asignan por usuario en la pestaña «Usuarios»."
+                + "<br>El sistema permite ingresar 10 min antes y salir hasta 20 min después del turno.</html>");
         nota.setFont(Estilo.fuente(11f, false));
         nota.setForeground(Estilo.TEXTO_GRIS);
         principal.add(nota, BorderLayout.SOUTH);

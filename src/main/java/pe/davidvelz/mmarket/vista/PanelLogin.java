@@ -151,12 +151,13 @@ public class PanelLogin extends JPanel {
 
     private void mostrarFueraDeTurno(ResultadoLogin resultado) {
         String horario = resultado.getUsuario() == null
-                ? "" : resultado.getUsuario().describirTurno();
+                ? "" : resultado.getUsuario().describirVentanaTurno();
         lblEstado.setText("Fuera de su turno");
         lblEstado.setForeground(Estilo.ADVERTENCIA);
         UiUtil.mostrarAviso(this,
                 "No puede ingresar fuera de su horario de turno.\n\n"
-                        + "Turno asignado: " + horario,
+                        + "Turno asignado: " + horario
+                        + "\n\nPuede ingresar desde 10 minutos antes y hasta 20 minutos después para cerrar caja.",
                 "Fuera de turno");
     }
 

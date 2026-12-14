@@ -183,6 +183,12 @@ public class FrmPrincipal extends JFrame implements Navegador {
         }
         LocalDateTime ahora = LocalDateTime.now();
 
+        if (!usuario.estaEnTurno(ahora.toLocalTime())) {
+            cerrarSesionPorTiempo("Su horario de turno ha finalizado.\n"
+                    + "Turno asignado: " + usuario.describirVentanaTurno());
+            return;
+        }
+
         // 1. Verificar tiempo total de sesión
         if (usuario.getTiempoTotalSesion() != null
                 && usuario.getFechaInicioSesion() != null) {
@@ -417,6 +423,7 @@ public class FrmPrincipal extends JFrame implements Navegador {
                 case "CATEGORIAS" -> new PanelCategoria(this);
                 case "PRODUCTOS" -> new PanelProducto(this);
                 case "BOLETA" -> new PanelBoleta(this);
+                case "CAJA" -> new PanelCierreCaja(this);
                 case "USUARIOS" -> new PanelUsuario(this);
                 default -> null;
             };

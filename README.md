@@ -154,7 +154,7 @@ Cada usuario tiene un **turno** que define cuándo puede iniciar sesión:
 - **Personalizado**: hora de ingreso y salida definidas por el administrador, útil para reemplazos.
 - **Sin turno**: sin restricción de horario.
 
-Fuera del turno asignado el sistema rechaza el ingreso y muestra el horario al usuario.
+El sistema permite ingresar **10 minutos antes** del turno y permanecer hasta **20 minutos después** para cerrar caja. Fuera de esa ventana rechaza el ingreso y muestra el horario al usuario.
 El turno se ve en la tabla de usuarios y en el panel lateral de la sesión.
 
 Pestaña **Permisos por rol**: casillas por módulo para cada rol de la BD.
@@ -223,8 +223,17 @@ Los paneles piden al `Navegador` que cambie de `JPanel`, nunca crean ventanas.
 | Tiempos de sesión por usuario | Columnas `tiempo_limite_inactividad` y `tiempo_total_sesion` en `usuario` (default **10 min**); editables desde `PanelUsuario` |
 | Configuración general de tiempos | Tabla `configuracion`: valores por defecto para nuevos usuarios; aplicación masiva a todos los usuarios existentes desde `PanelUsuario → Configuración de sesiones` |
 | Turnos por usuario | Columnas `turno`, `turno_inicio` y `turno_fin` en `usuario`: Mañana 07:00–13:00, Tarde 13:00–21:00, Personalizado y Sin turno desde `PanelUsuario` |
-| Bloqueo fuera de turno | `UsuarioDAO.verificar()` rechaza el login con `FUERA_DE_TURNO`; `PanelLogin` muestra el horario asignado |
+| Ventana de acceso por turno | Permite ingresar 10 minutos antes del turno y hasta 20 minutos después para cerrar caja; fuera de esa ventana se bloquea el ingreso |
+| Cierre de caja | Módulo `Cierre de caja`: cada usuario registra su cierre y ve ventas/cantidad/total desde el último cierre |
+| Informe de ventas por vendedor | El administrador filtra por vendedor y fechas para ver cierres y total generado en el periodo |
 | Boleta | `PanelBoleta` + `BoletaController` + `BoletaDAO`: consulta, últimas boletas, detalle, vista previa y guardado en `boletas/B00000001.txt` |
+
+### Cierre de caja e informe de ventas
+
+- En el módulo **Cierre de caja** cada usuario puede presionar **Cerrar caja** al final de su turno o cuando lo necesite.
+- El cierre registra cuántas ventas hizo y el total generado desde su último cierre.
+- El administrador puede abrir la pestaña **Informe por vendedor**, elegir un vendedor y un rango de fechas, y ver el total generado y los cierres registrados.
+- Los datos se guardan en la tabla `cierre_caja`.
 
 ### Control de sesiones (tiempos de inactividad y duración)
 
@@ -270,6 +279,7 @@ Para bases de datos existentes, ejecutar los scripts en orden:
 mysql -u root -p < sql/05_tiempos_sesion.sql
 mysql -u root -p < sql/06_configuracion_sesion.sql
 mysql -u davidvelz -p < sql/08_turnos.sql
+mysql -u davidvelz -p < sql/09_cierre_caja.sql
 ```
 
 ### Reglas de cálculo

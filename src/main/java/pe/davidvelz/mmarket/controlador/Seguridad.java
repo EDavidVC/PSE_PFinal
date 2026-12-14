@@ -67,7 +67,7 @@ public final class Seguridad {
         Map<String, Set<String>> mapa = new java.util.HashMap<>();
         mapa.put("ADMIN", EnumSet.allOf(ModuloSistema.class).stream()
                 .map(ModuloSistema::getCodigo).collect(Collectors.toCollection(LinkedHashSet::new)));
-        mapa.put("CAJERO", Set.of("INICIO", "VENTAS", "CLIENTES"));
+        mapa.put("CAJERO", Set.of("INICIO", "VENTAS", "CLIENTES", "CAJA"));
         permisos = mapa;
         catalogo = List.of(
                 new Modulo("INICIO", "Inicio", "Panel de acciones"),
@@ -76,6 +76,7 @@ public final class Seguridad {
                 new Modulo("CATEGORIAS", "Categorías", "Mantenimiento"),
                 new Modulo("PRODUCTOS", "Productos", "Mantenimiento"),
                 new Modulo("BOLETA", "Boleta", "Consulta e impresión"),
+                new Modulo("CAJA", "Cierre de caja", "Cierre de turno e informe de ventas"),
                 new Modulo("USUARIOS", "Usuarios", "Administración"));
         roles = List.of("ADMIN", "CAJERO");
     }

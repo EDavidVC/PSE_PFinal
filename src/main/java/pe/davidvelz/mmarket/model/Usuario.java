@@ -113,10 +113,26 @@ public class Usuario {
         if (inicio == null || fin == null || inicio.equals(fin)) {
             return true;
         }
-        if (inicio.isBefore(fin)) {
-            return !hora.isBefore(inicio) && hora.isBefore(fin);
+        LocalTime inicioPermitido = inicio.minusMinutes(10);
+        LocalTime finPermitido = fin.plusMinutes(20);
+        if (inicioPermitido.isBefore(finPermitido)) {
+            return !hora.isBefore(inicioPermitido) && !hora.isAfter(finPermitido);
         }
-        return !hora.isBefore(inicio) || hora.isBefore(fin);
+        return !hora.isBefore(inicioPermitido) || !hora.isAfter(finPermitido);
+    }
+
+    public String describirVentanaTurno() {
+        if (!turno.restringe()) {
+            return turno.getEtiqueta();
+        }
+        LocalTime inicio = getInicioTurnoEfectivo();
+        LocalTime fin = getFinTurnoEfectivo();
+        if (inicio == null || fin == null) {
+            return turno.getEtiqueta();
+        }
+        return describirTurno() + " (acceso desde "
+                + inicio.minusMinutes(10).format(FORMATO_HORA)
+                + " hasta " + fin.plusMinutes(20).format(FORMATO_HORA) + ")";
     }
 
     /** Devuelve una copia de este usuario con la fecha de última actividad actualizada. */
