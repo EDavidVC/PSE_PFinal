@@ -31,3 +31,10 @@ bin/
 
 ### Boletas generadas ###
 boletas/
+# Archivos generados por la app
+informes/
+.~lock.*
+
+# Configuración local de BD (contiene credenciales)
+src/main/resources/db.properties
+db.properties
