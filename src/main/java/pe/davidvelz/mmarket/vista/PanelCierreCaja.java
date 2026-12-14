@@ -26,6 +26,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class PanelCierreCaja extends JPanel implements PanelModulo {
 
@@ -48,6 +50,7 @@ public class PanelCierreCaja extends JPanel implements PanelModulo {
     private final JButton btnCerrarCaja = new JButton("Cerrar caja");
     private final JButton btnActualizar = new JButton("Actualizar");
     private final JButton btnGenerarInforme = new JButton("Generar informe");
+    private final JButton btnExportarInforme = new JButton("Exportar informe (.txt)");
     private final JButton btnHoy = new JButton("Hoy");
     private final JButton btnVolver = new JButton("Volver al inicio");
 
@@ -74,6 +77,7 @@ public class PanelCierreCaja extends JPanel implements PanelModulo {
         UiUtil.estiloBotonPrimario(btnCerrarCaja);
         UiUtil.estiloBotonSecundario(btnActualizar);
         UiUtil.estiloBotonPrimario(btnGenerarInforme);
+        UiUtil.estiloBotonSecundario(btnExportarInforme);
         UiUtil.estiloBotonSecundario(btnHoy);
         UiUtil.estiloBotonSecundario(btnVolver);
         UiUtil.estiloCampoTexto(txtDesde);
@@ -83,6 +87,7 @@ public class PanelCierreCaja extends JPanel implements PanelModulo {
         btnCerrarCaja.addActionListener(e -> cerrarCaja());
         btnActualizar.addActionListener(e -> cargarMiResumen());
         btnGenerarInforme.addActionListener(e -> generarInforme());
+        btnExportarInforme.addActionListener(e -> exportarInforme());
         btnHoy.addActionListener(e -> cargarHoy());
         btnVolver.addActionListener(e -> nav.abrir("INICIO"));
     }
@@ -166,6 +171,7 @@ public class PanelCierreCaja extends JPanel implements PanelModulo {
         filtros.add(txtHasta);
         filtros.add(btnHoy);
         filtros.add(btnGenerarInforme);
+        filtros.add(btnExportarInforme);
 
         JPanel centro = new JPanel(new BorderLayout(8, 8));
         centro.setBackground(Estilo.FONDO_PANEL);
@@ -302,6 +308,33 @@ public class PanelCierreCaja extends JPanel implements PanelModulo {
             UiUtil.advertir(this, e.getMessage());
         } catch (SQLException e) {
             UiUtil.errorBD(this, "No se pudo generar el informe", e);
+        }
+    }
+
+    private void exportarInforme() {
+        if (!esAdmin()) {
+            return;
+        }
+        try {
+            LocalDate desde = parsearFecha(txtDesde.getText(), "desde");
+            LocalDate hasta = parsearFecha(txtHasta.getText(), "hasta");
+            int idUsuario = 0;
+            String vendedor = "Todos los vendedores";
+            Object item = cboUsuarioInforme.getSelectedItem();
+            if (item instanceof ItemUsuario) {
+                idUsuario = ((ItemUsuario) item).id;
+                vendedor = ((ItemUsuario) item).nombre;
+            }
+            List<CierreCaja> cierres = controlador.listar(idUsuario, desde, hasta);
+            CierreCajaDAO.Resumen resumen = controlador.resumenVentas(idUsuario, desde, hasta);
+            Path archivo = controlador.guardarInforme(vendedor, desde, hasta, resumen, cierres);
+            UiUtil.informar(this, "Informe exportado correctamente:\n" + archivo.toAbsolutePath());
+        } catch (IllegalArgumentException e) {
+            UiUtil.advertir(this, e.getMessage());
+        } catch (SQLException e) {
+            UiUtil.errorBD(this, "No se pudo exportar el informe", e);
+        } catch (IOException e) {
+            UiUtil.advertir(this, "No se pudo guardar el informe: " + e.getMessage());
         }
     }
 
