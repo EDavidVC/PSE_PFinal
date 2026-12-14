@@ -23,6 +23,7 @@ public final class Seguridad {
         CATEGORIAS("CATEGORIAS"),
         PRODUCTOS("PRODUCTOS"),
         BOLETA("BOLETA"),
+        CAJA("CAJA"),
         USUARIOS("USUARIOS");
 
         private final String codigo;
